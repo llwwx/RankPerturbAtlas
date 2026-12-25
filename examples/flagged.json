@@ -1,0 +1,17 @@
+{
+  "before": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "after": [
+    "x",
+    "b",
+    "y",
+    "a"
+  ],
+  "k": 4,
+  "persistence": 0.9,
+  "min_overlap": 0.75
+}

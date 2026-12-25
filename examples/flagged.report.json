@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "k": 4,
+    "retention": 0.5,
+    "rbo": 0.4365,
+    "shared_kendall_tau": -1.0
+  },
+  "details": {
+    "lost": [
+      "c",
+      "d"
+    ],
+    "gained": [
+      "x",
+      "y"
+    ],
+    "prefix": [
+      {
+        "depth": 1,
+        "overlap": 0.0
+      },
+      {
+        "depth": 2,
+        "overlap": 0.5
+      },
+      {
+        "depth": 3,
+        "overlap": 0.3333333333333333
+      },
+      {
+        "depth": 4,
+        "overlap": 0.5
+      }
+    ],
+    "common_pairs": 1,
+    "inversions": 1
+  }
+}
