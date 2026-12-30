@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Compare ranked retrieval lists after a controlled perturbation."""
 
 from __future__ import annotations
 
@@ -43,12 +43,36 @@ def _object(pairs):
     return result
 
 
+def _finite_float(value):
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError(f"number out of range: {value}")
+    return parsed
+
+
 def _constant(value):
     raise ValueError(f"invalid JSON constant: {value}")
 
 
 PROJECT = "RankPerturbAtlas"
 TAGLINE = "Compare ranked retrieval lists after a controlled perturbation."
+
+
+def _prefix_checks(data, prefix):
+    """Compare overlap at explicit user-visible cutoffs, independently of top-k."""
+    limits = {}
+    for item in rows(data, "cutoffs"):
+        depth = integer(item["depth"], 1, len(prefix))
+        minimum = num(item["min_overlap"])
+        if depth in limits or not 0 <= minimum <= 1:
+            raise ValueError("duplicate depth or invalid cutoff overlap")
+        limits[depth] = minimum
+    if not limits:
+        raise ValueError("cutoffs must contain at least one depth")
+    return [
+        {**prefix[d - 1], "minimum": floor, "pass": prefix[d - 1]["overlap"] >= floor}
+        for d, floor in sorted(limits.items())
+    ]
 
 
 def analyze(data, base_dir):
@@ -72,11 +96,14 @@ def analyze(data, base_dir):
     sa = set()
     sb = set()
     prefix = []
+    shared = 0
     rbo = 0
     for i, (x, y) in enumerate(zip(aa, bb, strict=True), 1):
+        # A shared item enters the intersection at the later of its two ranks.
+        shared += (x in sb) + (y in sa) + (x == y)
         sa.add(x)
         sb.add(y)
-        o = len(sa & sb) / i
+        o = shared / i
         prefix.append({"depth": i, "overlap": o})
         rbo += (1 - p) * o * p ** (i - 1)
     rbo += prefix[-1]["overlap"] * p**k
@@ -86,7 +113,7 @@ def analyze(data, base_dir):
     pairs = len(common) * (len(common) - 1) // 2
     tau = 1 - 2 * inversions / pairs if pairs else None
     top = prefix[-1]["overlap"]
-    return report(
+    result = report(
         top >= minimum,
         {"k": k, "retention": top, "rbo": rbo, "shared_kendall_tau": tau},
         {
@@ -97,6 +124,13 @@ def analyze(data, base_dir):
             "inversions": inversions,
         },
     )
+    if "cutoffs" in data:
+        checks = _prefix_checks(data, prefix)
+        failures = sum(not item["pass"] for item in checks)
+        result["summary"]["failed_cutoffs"] = failures
+        result["details"]["cutoffs"] = checks
+        result["ok"] = result["ok"] and not failures
+    return result
 
 
 def main(argv=None):
@@ -110,12 +144,13 @@ def main(argv=None):
             ns.input.read_text(encoding="utf-8"),
             object_pairs_hook=_object,
             parse_constant=_constant,
+            parse_float=_finite_float,
         )
         if not isinstance(data, dict):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

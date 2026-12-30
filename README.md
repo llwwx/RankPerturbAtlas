@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="RankPerturbAtlas · Compare ranked retrieval lists after a controlled perturbation." width="100%">
 
-**Compare ranked retrieval lists after a controlled perturbation.**
+**Protect the first search result even when the top four are unchanged as a set.**
 
 <img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
@@ -11,6 +11,30 @@
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+
+Swapping `a` and `b` keeps top-4 retention at 1. A product showing one answer still changes what users see. Require full overlap at depth 1 and depth 2.
+
+```bash
+python rankperturbatlas.py examples/cutoffs.json --json
+```
+
+[Input](examples/cutoffs.json) → [Full report](examples/cutoffs.report.json) · `REVIEW` · exit `1`.
+
+Reported `summary`
+
+```json
+{"k":4,"retention":1.0,"rbo":0.9,"shared_kendall_tau":0.6666666666666667,"failed_cutoffs":1}
+```
+
+## How to read the cutoff chart
+
+Each `cutoffs` entry gives a unique integer `depth` from 1 to `k` and a `min_overlap` from 0 to 1. Overlap counts shared IDs in the two prefixes divided by depth. The example scores 0 at depth 1 and 1 at depth 2. The chart draws each floor as a ring. Orange signals a missed floor.
+
+A pass requires every configured floor and the original top-k `min_overlap`. Equality passes. `details.cutoffs` is sorted by depth. Use the separate Kendall measure for reordering within the shared set. These scores measure retrieval stability, not relevance.
+
+Open the [interactive demo](demo/index.html) locally and select **Cutoffs** to edit and rerun this case.
 
 ## Why RankPerturbAtlas?
 

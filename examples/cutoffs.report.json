@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "k": 4,
+    "retention": 1.0,
+    "rbo": 0.9,
+    "shared_kendall_tau": 0.6666666666666667,
+    "failed_cutoffs": 1
+  },
+  "details": {
+    "lost": [],
+    "gained": [],
+    "prefix": [
+      {
+        "depth": 1,
+        "overlap": 0.0
+      },
+      {
+        "depth": 2,
+        "overlap": 1.0
+      },
+      {
+        "depth": 3,
+        "overlap": 1.0
+      },
+      {
+        "depth": 4,
+        "overlap": 1.0
+      }
+    ],
+    "common_pairs": 6,
+    "inversions": 1,
+    "cutoffs": [
+      {
+        "depth": 1,
+        "overlap": 0.0,
+        "minimum": 1.0,
+        "pass": false
+      },
+      {
+        "depth": 2,
+        "overlap": 1.0,
+        "minimum": 1.0,
+        "pass": true
+      }
+    ]
+  }
+}

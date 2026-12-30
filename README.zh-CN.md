@@ -2,7 +2,7 @@
 
 <img src="assets/banner.zh-CN.svg" alt="RankPerturbAtlas · 检索扰动前后的前缀重叠、RBO 与共享文档 Kendall 排序相关" width="100%">
 
-**检索扰动前后的前缀重叠、RBO 与共享文档 Kendall 排序相关**
+**前四名集合不变时，也能检查第一名是否被换掉。**
 
 <img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
@@ -11,6 +11,30 @@
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+
+交换 `a` 和 `b` 后，前四名保留率仍为 1，但只显示首条答案的产品会呈现不同内容。示例要求前 1 名和前 2 名均完全重合。
+
+```bash
+python rankperturbatlas.py examples/cutoffs.json --json
+```
+
+[输入](examples/cutoffs.json) → [完整报告](examples/cutoffs.report.json)，`REVIEW`，退出码 `1`。
+
+报告中的 `summary`
+
+```json
+{"k":4,"retention":1.0,"rbo":0.9,"shared_kendall_tau":0.6666666666666667,"failed_cutoffs":1}
+```
+
+## 如何读懂各深度检查
+
+在非空数组 `cutoffs` 中，每项指定 1 到 `k` 的唯一整数 `depth` 和 0 到 1 的 `min_overlap`。重合率为两个前缀中共同 ID 数除以深度。示例中深度 1 得 0，深度 2 得 1。图中的环标记下限，橙色表示未达标。
+
+所有深度及原有 top-k 的 `min_overlap` 均达标才通过，等于下限也算通过。`details.cutoffs` 按深度排序。如需检查共同文档内部的次序变化，可另看 Kendall 指标。结果仅反映稳定性，不能判断检索相关性。
+
+在本地打开[交互示例](demo/index.html)，选择 **Cutoffs** 即可修改输入并重算。
 
 ## 为什么用 RankPerturbAtlas
 
