@@ -68,7 +68,7 @@ rankperturbatlas examples/flagged.json
 
 ## 工作原理
 
-before 与 after 使用唯一的非空标识，k 不超过任一列表长度。按前缀重合、RBO 和共同文档的 Kendall 相关系数评估变化。persistence 位于 (0,1)，min_overlap 位于 [0,1]。
+沿每个前缀计算重合率，显示文档流失发生的深度。报告同时给出前 `k` 名的保留率、有限深度外推 RBO，以及共同 ID 在两个列表中的 Kendall 秩相关系数。
 
 ## 集成示例
 
@@ -111,7 +111,7 @@ rankperturbatlas examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`before` 和 `after` 各含 1 到 2,000 个不重复的非空文档 ID。`k` 是正整数，不超过任一列表长度。`persistence` 严格介于 0 和 1 之间，`min_overlap` 可取 0 到 1 之间的值，包含两个端点。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -150,7 +150,11 @@ rankperturbatlas [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-排序稳定性不衡量相关性。
+排序稳定性不能衡量检索相关性。前 `k` 名中共同文档少于两个时，`shared_kendall_tau` 为 `null`。缺失文档的影响由保留率和 RBO 反映。
+
+## 参考文献
+
+排名偏置重叠度（RBO）由 [Webber、Moffat 和 Zobel（2010）](https://www.codalism.com/research/papers/wmz10_tois.pdf) 提出。本工具对两个等长的前 `k` 名列表使用有限深度外推公式，只在共同文档上计算 Kendall 秩相关系数。
 
 ## 开发验证
 
