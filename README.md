@@ -1,20 +1,20 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="RankPerturbAtlas · Compare ranked retrieval lists after a controlled perturbation." width="100%">
-
-**Protect the first search result even when the top four are unchanged as a set.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
-
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/RankPerturbAtlas/actions/workflows/ci.yml)
 
-[Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
+<img src="assets/banner.svg" alt="RankPerturbAtlas · The same four, a different leader" width="100%">
+
+**Compare ranked lists at several depths to catch a changed top result even when the full top-k set is unchanged.**
+
+[Interactive demo](#interactive-demo) · [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
 
-**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+## One-minute demo
 
 Swapping `a` and `b` keeps top-4 retention at 1. A product showing one answer still changes what users see. Require full overlap at depth 1 and depth 2.
+
+From the checkout with Python 3.11 or later
 
 ```bash
 python rankperturbatlas.py examples/cutoffs.json --json
@@ -22,11 +22,20 @@ python rankperturbatlas.py examples/cutoffs.json --json
 
 [Input](examples/cutoffs.json) → [Full report](examples/cutoffs.report.json) · `REVIEW` · exit `1`.
 
+<img src="assets/concept.svg" alt="The first two items trade places. At depth 1 the sets have no common item. At depths 2 through 4 overlap is 100%." width="100%">
+
+> Inspect the first cutoff before accepting a perfect top-four match. Use the depth control in the demo to see where overlap recovers.
+
+<details>
+<summary>Inspect the JSON example</summary>
+
 Reported `summary`
 
 ```json
 {"k":4,"retention":1.0,"rbo":0.9,"shared_kendall_tau":0.6666666666666667,"failed_cutoffs":1}
 ```
+
+</details>
 
 ## How to read the cutoff chart
 
@@ -34,7 +43,15 @@ Each `cutoffs` entry gives a unique integer `depth` from 1 to `k` and a `min_ove
 
 A pass requires every configured floor and the original top-k `min_overlap`. Equality passes. `details.cutoffs` is sorted by depth. Use the separate Kendall measure for reordering within the shared set. These scores measure retrieval stability, not relevance.
 
-Open the [interactive demo](demo/index.html) locally and select **Cutoffs** to edit and rerun this case.
+## Interactive demo
+
+Open [demo/index.html](demo/index.html) locally. The **Cutoffs** example loads first.
+
+Move the depth slider from 1 to 2. Overlap jumps from 0% to 100% as both lists include a and b.
+
+<img src="assets/browser.png" alt="How much of your ranking survives at each depth?" width="100%">
+
+[Watch the walkthrough](assets/walkthrough.mp4) · 13.5 seconds, silent with English captions.
 
 ## Why RankPerturbAtlas?
 
@@ -42,13 +59,13 @@ Open the [interactive demo](demo/index.html) locally and select **Cutoffs** to e
 - Shared documents reverse order.
 - The result set loses an item.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · retention" width="100%">
+## How it works
+
+Measure top-k retention and rank-biased overlap (finite extrapolated version), plus Kendall tau on shared IDs (explicitly conditional on intersection). Show losses at each prefix, not only the final overlap.
 
 ## Quick start
 
-[Watch the walkthrough](assets/walkthrough.mp4) · 13.5 seconds, silent with English captions.
-
-Open [demo/index.html](demo/index.html) locally in your browser. Select either fixture or edit the input.
+You can also open [demo/index.html](demo/index.html), choose any of the three examples or edit the JSON, then select **Analyze**.
 
 Run the script directly from the checkout with **Python 3.11+**. The runtime uses only the standard library.
 
@@ -64,11 +81,7 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 rankperturbatlas examples/flagged.json
 ```
 
-<img src="assets/demo.svg" alt="RankPerturbAtlas terminal output for both fixtures, exit codes 0 and 1" width="100%">
-
-## How it works
-
-Measure top-k retention and rank-biased overlap (finite extrapolated version), plus Kendall tau on shared IDs (explicitly conditional on intersection). Show losses at each prefix, not only the final overlap.
+<img src="assets/demo.svg" alt="RankPerturbAtlas terminal runs, clean.json exits 0 and flagged.json exits 1" width="100%">
 
 ## Integration
 
@@ -157,6 +170,8 @@ Stability is not relevance. RBO is equal-depth top-k extrapolation. Kendall is n
 RBO is the established measure from [Webber, Moffat and Zobel (2010)](https://www.codalism.com/research/papers/wmz10_tois.pdf). This tool uses the equal-depth finite extrapolation and explicitly conditions rank correlation on retained documents.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, standard library, v0.1.0, 0BSD" width="490">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 

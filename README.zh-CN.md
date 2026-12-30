@@ -1,20 +1,20 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="RankPerturbAtlas · 检索扰动前后的前缀重叠、RBO 与共享文档 Kendall 排序相关" width="100%">
-
-**前四名集合不变时，也能检查第一名是否被换掉。**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
-
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/RankPerturbAtlas/actions/workflows/ci.yml)
 
-[快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
+<img src="assets/banner.zh-CN.svg" alt="RankPerturbAtlas · 前四名没换人，第一名却变了" width="100%">
+
+**在多个深度对比排序列表，查出前 k 项集合没变但首位结果已换人的情况。**
+
+[交互演示](#交互演示) · [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
 
-**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+## 一分钟试跑
 
 交换 `a` 和 `b` 后，前四名保留率仍为 1，但只显示首条答案的产品会呈现不同内容。示例要求前 1 名和前 2 名均完全重合。
+
+在仓库根目录用 Python 3.11 或更高版本运行
 
 ```bash
 python rankperturbatlas.py examples/cutoffs.json --json
@@ -22,11 +22,20 @@ python rankperturbatlas.py examples/cutoffs.json --json
 
 [输入](examples/cutoffs.json) → [完整报告](examples/cutoffs.report.json)，`REVIEW`，退出码 `1`。
 
+<img src="assets/concept.zh-CN.svg" alt="前两名交换位置。深度为 1 时没有共同项，深度从 2 到 4 的重合率都为 100%。" width="100%">
+
+> 即使前四名完全重合，也要检查首位门槛。在交互示例中调整深度，观察重合率从哪一层恢复。
+
+<details>
+<summary>查看 JSON 示例</summary>
+
 报告中的 `summary`
 
 ```json
 {"k":4,"retention":1.0,"rbo":0.9,"shared_kendall_tau":0.6666666666666667,"failed_cutoffs":1}
 ```
+
+</details>
 
 ## 如何读懂各深度检查
 
@@ -34,7 +43,15 @@ python rankperturbatlas.py examples/cutoffs.json --json
 
 所有深度及原有 top-k 的 `min_overlap` 均达标才通过，等于下限也算通过。`details.cutoffs` 按深度排序。如需检查共同文档内部的次序变化，可另看 Kendall 指标。结果仅反映稳定性，不能判断检索相关性。
 
-在本地打开[交互示例](demo/index.html)，选择 **Cutoffs** 即可修改输入并重算。
+## 交互演示
+
+在本地打开 [demo/index.html](demo/index.html)，点击右上角的 **简体中文**。页面默认载入 **分层门槛** 样例。
+
+把深度滑块从 1 调到 2。两边都包含 a 和 b 后，重合率从 0% 升至 100%。
+
+<img src="assets/browser.png" alt="逐层对照新旧排名，检查每个深度保留了多少结果。" width="100%">
+
+[观看中文演示](assets/walkthrough.zh-CN.mp4) · 13.5 秒，无声，中文字幕。
 
 ## 为什么用 RankPerturbAtlas
 
@@ -42,13 +59,13 @@ python rankperturbatlas.py examples/cutoffs.json --json
 - 共同文档顺序反转。
 - 结果集合丢失条目。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · retention" width="100%">
+## 工作原理
+
+沿每个前缀计算重合率，显示文档流失发生的深度。报告同时给出前 `k` 名的保留率、有限深度外推 RBO，以及共同 ID 在两个列表中的 Kendall 秩相关系数。
 
 ## 快速开始
 
-[观看中文演示](assets/walkthrough.zh-CN.mp4) · 13.5 秒，无声，中文字幕。
-
-下载仓库后，在浏览器中打开 [demo/index.html](demo/index.html)，可选择内置样例或直接修改输入。
+也可以打开 [demo/index.html](demo/index.html)，切换到中文后任选三组样例之一，或编辑 JSON 并点击 **重新分析**。
 
 在仓库根目录使用 **Python 3.11 或更高版本** 即可运行，只需标准库。
 
@@ -64,11 +81,7 @@ rankperturbatlas examples/clean.json --json
 rankperturbatlas examples/flagged.json
 ```
 
-<img src="assets/demo.zh-CN.svg" alt="RankPerturbAtlas 两组示例的终端输出及退出码 0 和 1" width="100%">
-
-## 工作原理
-
-沿每个前缀计算重合率，显示文档流失发生的深度。报告同时给出前 `k` 名的保留率、有限深度外推 RBO，以及共同 ID 在两个列表中的 Kendall 秩相关系数。
+<img src="assets/demo.zh-CN.svg" alt="RankPerturbAtlas 终端实录，clean.json 退出码 0，flagged.json 退出码 1" width="100%">
 
 ## 集成示例
 
@@ -157,6 +170,8 @@ rankperturbatlas [-h] [--version] [--json] input
 排名偏置重叠度（RBO）由 [Webber、Moffat 和 Zobel（2010）](https://www.codalism.com/research/papers/wmz10_tois.pdf) 提出。本工具对两个等长的前 `k` 名列表使用有限深度外推公式，只在共同文档上计算 Kendall 秩相关系数。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，仅用标准库，版本 0.1.0，0BSD" width="490">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 
